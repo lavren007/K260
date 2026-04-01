@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>УЧНПП "Технолит" | Учёт кольца К260</title>
+  <!-- Tailwind CSS CDN + кастомные стили -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #fef9e6 0%, #fff4e0 100%);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+    }
+    .card-glass {
+      background: rgba(255, 248, 235, 0.85);
+      backdrop-filter: blur(2px);
+      border-radius: 2rem;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0,0,0,0.05);
+      border: 1px solid rgba(255,215,170,0.5);
+    }
+    .hero-svg-shadow {
+      filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.1));
+    }
+    .btn-accent {
+      background: linear-gradient(100deg, #c47e3a 0%, #b55b1a 100%);
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(180, 80, 20, 0.25);
+    }
+    .btn-accent:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(100deg, #cf8e4a 0%, #c46a28 100%);
+      box-shadow: 0 12px 20px -10px rgba(160, 70, 10, 0.4);
+    }
+    input, select {
+      transition: all 0.2s;
+      background-color: #fffef7;
+      border: 1px solid #eeddbb;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #c47e3a;
+      box-shadow: 0 0 0 3px rgba(196, 126, 58, 0.2);
+    }
+    .table-wrapper {
+      border-radius: 1.5rem;
+      overflow-x: auto;
+    }
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+    }
+    th {
+      background: #f2e5d2;
+      color: #4a2a0e;
+      font-weight: 600;
+      padding: 1rem 0.75rem;
+    }
+    td {
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid #f0e0ca;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .delete-btn {
+      background: #e7d9c8;
+      color: #8b4513;
+      border-radius: 999px;
+      padding: 0.2rem 0.8rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      transition: all 0.1s;
+    }
+    .delete-btn:hover {
+      background: #d4bb9c;
+      color: #5e2a0a;
+    }
+    canvas {
+      background: #fffef7;
+      border-radius: 1rem;
+      padding: 0.5rem;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js"
+      }
+    }
+  </script>
+</head>
+<body class="antialiased">
+
+  <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-amber-200/70 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between flex-wrap">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-700 to-orange-600 flex items-center justify-center shadow-md">
+          <span class="text-white font-bold text-xl">ТЛ</span>
+        </div>
+        <span class="font-bold text-2xl tracking-tight text-stone-800">УЧНПП «Технолит»</span>
+      </div>
+      <div class="text-sm text-stone-500 hidden sm:block">учёт кольца К260</div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+    <!-- Hero блок -->
+    <div class="flex flex-col md:flex-row items-center justify-between gap-10 mb-16">
+      <div class="flex-1 text-center md:text-left">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-stone-800 leading-tight">Технолит <span class="text-amber-700">К260</span><br>цифровой учёт на каждом переделе</h1>
+        <p class="text-lg text-stone-600 mt-4 max-w-xl mx-auto md:mx-0">Фиксируй количество колец, контролируй движение деталей по 20 технологическим операциям. Прозрачность и точность в реальном времени.</p>
+        <div class="mt-6 flex flex-wrap gap-4 justify-center md:justify-start">
+          <div class="bg-amber-100/60 rounded-full px-4 py-2 text-sm text-amber-800 font-medium">✅ токарная с ЧПУ</div>
+          <div class="bg-amber-100/60 rounded-full px-4 py-2 text-sm text-amber-800 font-medium">⚙️ шлифовка</div>
+          <div class="bg-amber-100/60 rounded-full px-4 py-2 text-sm text-amber-800 font-medium">🔥 термообработка</div>
+          <div class="bg-amber-100/60 rounded-full px-4 py-2 text-sm text-amber-800 font-medium">⚙️ Хромирование</div>
+          <div class="bg-amber-100/60 rounded-full px-4 py-2 text-sm text-amber-800 font-medium">✅ Упаковка</div>
+        </div>
+      </div>
+      <div class="flex-1 flex justify-center items-center">
+        <svg width="260" height="260" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" class="hero-svg-shadow w-56 h-56 md:w-64 md:h-64 lg:w-72 lg:h-72">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E3B87C"/>
+              <stop offset="50%" stop-color="#CD7F32"/>
+              <stop offset="100%" stop-color="#B85C1A"/>
+            </linearGradient>
+            <linearGradient id="innerGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#F2D8B3"/>
+              <stop offset="100%" stop-color="#DFB27A"/>
+            </linearGradient>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="4"/>
+              <feOffset dx="2" dy="4"/>
+              <feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer>
+              <feMerge>
+                <feMergeNode/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <circle cx="130" cy="130" r="100" stroke="url(#ringGrad)" stroke-width="14" fill="none" filter="url(#glow)"/>
+          <circle cx="130" cy="130" r="86" stroke="url(#innerGrad)" stroke-width="4" fill="none" stroke-dasharray="6 4" opacity="0.7"/>
+          <path d="M 220 130 Q 222 128 222 132" stroke="#AA6F3C" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <circle cx="98" cy="98" r="8" fill="white" opacity="0.3" filter="url(#glow)"/>
+          <path d="M 130 30 L 130 50 M 30 130 L 50 130" stroke="#EBC488" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+          <circle cx="130" cy="130" r="60" stroke="#D99948" stroke-width="1.5" stroke-dasharray="3 5" fill="none" opacity="0.5"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Секция добавления данных -->
+    <div id="apply" class="card-glass p-6 md:p-8 mb-16 scroll-mt-24">
+      <h2 class="text-2xl md:text-3xl font-bold text-stone-800 mb-2">➕ Добавить данные о партии</h2>
+      <p class="text-stone-600 mb-6">Фамилия ответственного, технологический передел и количество колец К260</p>
+      <div class="grid md:grid-cols-2 gap-8 items-start">
+        <div>
+          <form id="addRecordForm" class="space-y-5">
+            <div>
+              <label class="block text-stone-700 font-medium mb-1">Фамилия сотрудника</label>
+              <input type="text" id="surname" required class="w-full px-4 py-3 rounded-xl border border-amber-200/80 focus:border-amber-500 bg-white/90" placeholder="Иванов, Петрова...">
+            </div>
+            <div>
+              <label class="block text-stone-700 font-medium mb-1">Технологический передел</label>
+              <select id="operation" required class="w-full px-4 py-3 rounded-xl border border-amber-200/80 bg-white/90">
+                <option value="" disabled selected>— выберите операцию —</option>
+                <option value="1 - токарная с ЧПУ">1 - токарная с ЧПУ</option>
+                <option value="2 - Шлифовка плоская 1">2 - Шлифовка плоская 1</option>
+                <option value="3 - ТО (Старение)">3 - ТО (Старение)</option>
+                <option value="4 - Резка">4 - Резка</option>
+                <option value="5 - Термообработка">5 - Термообработка</option>
+                <option value="6 - Контроль(1)">6 - Контроль(1)</option>
+                <option value="7 - Шлифовка плоская 2">7 - Шлифовка плоская 2</option>
+                <option value="8 - Хромирование">8 - Хромирование</option>
+                <option value="9 - Контроль (хром)">9 - Контроль (хром)</option>
+                <option value="10 - Круглая шлифовка к.4">10 - Круглая шлифовка к.4</option>
+                <option value="11 - Круглая шлифовка к.7">11 - Круглая шлифовка к.7</option>
+                <option value="12 - Притирка">12 - Притирка</option>
+                <option value="13 - Контроль(2)">13 - Контроль(2)</option>
+                <option value="14 - Пескоструй">14 - Пескоструй</option>
+                <option value="15 - Шлифовка плоская 3">15 - Шлифовка плоская 3</option>
+                <option value="16 - Контроль(3)">16 - Контроль(3)</option>
+                <option value="17 - Токарная (трапеция)">17 - Токарная (трапеция)</option>
+                <option value="18 - Контроль(4)">18 - Контроль(4)</option>
+                <option value="19 - Фосфатирование">19 - Фосфатирование</option>
+                <option value="20 - Контроль (перед упаковкой)">20 - Контроль (перед упаковкой)</option>
+                <option value="21 - Упаковка">21 - Упаковка</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-stone-700 font-medium mb-1">Количество колец (шт.)</label>
+              <input type="number" id="quantity" required class="w-full px-4 py-3 rounded-xl border border-amber-200/80" placeholder="например 42" min="1" step="1">
+            </div>
+            <button type="submit" class="btn-accent w-full text-white font-semibold py-3 rounded-xl text-lg transition">Добавить запись</button>
+            <p class="text-xs text-stone-500 text-center mt-3">Нажимая кнопку, вы подтверждаете что данные введены корректно</p>
+          </form>
+        </div>
+        <div class="bg-amber-50/70 rounded-2xl p-5 border border-amber-200/50">
+          <h3 class="font-bold text-amber-800 flex items-center gap-2"><span class="text-xl">📋</span> Как работает учёт</h3>
+          <ul class="mt-3 space-y-2 text-stone-700 text-sm">
+            <li>✓ Фиксация каждой партии на конкретном переделе</li>
+            <li>✓ Все данные сохраняются в облачной Firestore</li>
+            <li>✓ Возможность удалить ошибочную запись (кнопка 🗑️ в таблице)</li>
+            <li>✓ Отчёт в реальном времени – таблица ниже + аналитика по периодам</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Таблица последних 100 записей -->
+    <div class="mb-16">
+      <div class="flex justify-between items-center flex-wrap gap-3 mb-5">
+        <h2 class="text-2xl font-bold text-stone-800">📊 Отчёт: движение колец К260 (последние 100)</h2>
+        <button id="refreshTableBtn" class="text-sm bg-white/70 px-4 py-2 rounded-full shadow-sm border border-amber-300 hover:bg-amber-50 transition">⟳ Обновить</button>
+      </div>
+      <div class="table-wrapper bg-white/60 border border-amber-200/60 rounded-2xl shadow-inner">
+        <table class="min-w-full text-sm">
+          <thead>
+            <tr><th class="text-left">Фамилия</th><th class="text-left">Операция</th><th class="text-left">Кол-во</th><th class="text-left">Дата</th><th class="text-center">Действие</th></tr>
+          </thead>
+          <tbody id="recordsTableBody"><tr><td colspan="5" class="text-center py-8 text-stone-400">Загрузка данных...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Блок аналитики (работает без индексов) -->
+    <div class="card-glass p-6 md:p-8 mb-16">
+      <h2 class="text-2xl md:text-3xl font-bold text-stone-800 mb-2">📈 Аналитика: отчёт по операции за период</h2>
+      <p class="text-stone-600 mb-6">Выберите технологический передел и интервал дат, чтобы увидеть динамику и общее количество деталей</p>
+      <div class="grid md:grid-cols-3 gap-6 items-end mb-8">
+        <div>
+          <label class="block text-stone-700 font-medium mb-1">Операция</label>
+          <select id="reportOperation" class="w-full px-4 py-3 rounded-xl border border-amber-200/80 bg-white/90">
+            <option value="" disabled selected>— выберите операцию —</option>
+            <option value="1 - токарная с ЧПУ">1 - токарная с ЧПУ</option><option value="2 - Шлифовка плоская 1">2 - Шлифовка плоская 1</option><option value="3 - ТО (Старение)">3 - ТО (Старение)</option>
+            <option value="4 - Резка">4 - Резка</option><option value="5 - Термообработка">5 - Термообработка</option><option value="6 - Контроль(1)">6 - Контроль(1)</option>
+            <option value="7 - Шлифовка плоская 2">7 - Шлифовка плоская 2</option><option value="8 - Хромирование">8 - Хромирование</option><option value="9 - Контроль (хром)">9 - Контроль (хром)</option>
+            <option value="10 - Круглая шлифовка к.4">10 - Круглая шлифовка к.4</option><option value="11 - Круглая шлифовка к.7">11 - Круглая шлифовка к.7</option><option value="12 - Притирка">12 - Притирка</option><option value="13 - Контроль(2)">13 - Контроль(2)</option>
+            <option value="14 - Пескоструй">14 - Пескоструй</option><option value="15 - Шлифовка плоская 3">15 - Шлифовка плоская 3</option><option value="16 - Контроль(3)">16 - Контроль(3)</option>
+            <option value="17 - Токарная (трапеция)">17 - Токарная (трапеция)</option><option value="18 - Контроль(4)">18 - Контроль(4)</option><option value="19 - Фосфатирование">19 - Фосфатирование</option>
+            <option value="20 - Контроль (перед упаковкой)">20 - Контроль (перед упаковкой)</option><option value="21 - Упаковка">21 - Упаковка</option>
+          </select>
+        </div>
+        <div><label class="block text-stone-700 font-medium mb-1">Дата от (включительно)</label><input type="date" id="startDate" class="w-full px-4 py-3 rounded-xl border border-amber-200/80 bg-white/90"></div>
+        <div><label class="block text-stone-700 font-medium mb-1">Дата до (включительно)</label><input type="date" id="endDate" class="w-full px-4 py-3 rounded-xl border border-amber-200/80 bg-white/90"></div>
+      </div>
+      <div class="flex justify-center md:justify-end"><button id="generateReportBtn" class="btn-accent text-white font-semibold py-3 px-8 rounded-xl transition">Сформировать отчёт</button></div>
+      <div id="reportResult" class="mt-8 p-4 bg-amber-50/50 rounded-2xl border border-amber-200/50">
+        <p id="reportSummary" class="text-center text-stone-700 font-medium mb-4">📌 Заполните параметры и нажмите «Сформировать отчёт»</p>
+        <div class="w-full overflow-x-auto"><canvas id="reportChart" width="800" height="300" style="max-width:100%; height:auto; background:#fffef7; border-radius:1rem;"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Блоки how, pricing, reviews, faq -->
+    <div class="grid md:grid-cols-2 gap-8 mb-16">
+      <div id="how" class="bg-white/60 p-6 rounded-2xl border border-amber-200/40 scroll-mt-24"><div class="text-3xl mb-2">🔧</div><h3 class="text-xl font-bold text-stone-800">Описание</h3><p class="text-stone-600 mt-2">Каждая деталь К260 проходит 20 переделов. Этот сервис позволяет мастерам и контролёрам вносить данные о сданных кольцах на каждом этапе. Вся информация централизованно хранится в защищённой базе.</p></div>
+      <div id="pricing" class="bg-white/60 p-6 rounded-2xl border border-amber-200/40 scroll-mt-24"><div class="text-3xl mb-2">💲</div><h3 class="text-xl font-bold text-stone-800">Лицензия</h3><p class="text-stone-600 mt-2">Для УЧНПП "Технолит" — бесплатно в рамках пилотного проекта. Все функции учёта и аналитики доступны всем пользователям без ограничений. Есть трудности при работе или предложения по улучшению обращайтесь по тел. +375(29)150-80-02</p></div>
+      <div id="reviews" class="bg-white/60 p-6 rounded-2xl border border-amber-200/40 scroll-mt-24"><div class="text-3xl mb-2">⭐</div><h3 class="text-xl font-bold text-stone-800">Удобство</h3><p class="text-stone-600 mt-2">Система прозрачная, видно движение колец по каждой операции. Удобно сверять факт с планом</p><p class="text-stone-600 mt-1">Интуитивный интерфейс, быстрое добавление партий.</p></div>
+      <div id="faq" class="bg-white/60 p-6 rounded-2xl border border-amber-200/40 scroll-mt-24"><div class="text-3xl mb-2">❓</div><h3 class="text-xl font-bold text-stone-800">Ответы на возможные вопросы</h3><p class="text-stone-600 mt-2"><strong>Можно ли удалить запись?</strong> Да, кнопка удаления в таблице. Данные удаляются из базы.</p><p class="text-stone-600 mt-1"><strong>Безопасно ли?</strong> Данные хранятся в Firebase, доступ только у тех, у кого есть ссылка. Использовать в служебных целях. Передача ссылки третьим лицам строго запрещена.</p></div>
+    </div>
+  </main>
+
+  <footer class="border-t border-amber-200/50 bg-white/40 py-6 mt-8">
+    <div class="max-w-7xl mx-auto px-4 text-center text-stone-500 text-sm">
+      <p>Разработал <a href="https://github.com/lavren007" target="_blank" class="text-amber-700 hover:underline font-medium">Лаврентьев Антон</a> | <span class="text-stone-400">УЧНПП «Технолит» — учёт кольца компрессионного К260</span></p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "firebase/app";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, getDocs, query, orderBy, limit, where } from "firebase/firestore";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBL7QeSpM9fImCI1EzOrDr_VSgfMfFiegs",
+      authDomain: "k260-e29c2.firebaseapp.com",
+      projectId: "k260-e29c2",
+      storageBucket: "k260-e29c2.firebasestorage.app",
+      messagingSenderId: "63541145465",
+      appId: "1:63541145465:web:82fc8d62bf309af0b889a8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const recordsCollection = collection(db, "k260_rings");
+
+    const surnameInput = document.getElementById('surname');
+    const operationSelect = document.getElementById('operation');
+    const quantityInput = document.getElementById('quantity');
+    const form = document.getElementById('addRecordForm');
+    const tbody = document.getElementById('recordsTableBody');
+    const refreshBtn = document.getElementById('refreshTableBtn');
+    const reportOperation = document.getElementById('reportOperation');
+    const startDateInput = document.getElementById('startDate');
+    const endDateInput = document.getElementById('endDate');
+    const generateBtn = document.getElementById('generateReportBtn');
+    const reportSummary = document.getElementById('reportSummary');
+    const chartCanvas = document.getElementById('reportChart');
+    let chartCtx = chartCanvas.getContext('2d');
+
+    // Загрузка таблицы (последние 100)
+    async function renderTable() {
+      try {
+        const q = query(recordsCollection, orderBy("timestamp", "desc"), limit(100));
+        const snapshot = await getDocs(q);
+        const records = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        if (records.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-stone-400">Нет данных. Добавьте первую запись!</td></tr>'; return; }
+        tbody.innerHTML = '';
+        records.forEach(record => {
+          const row = tbody.insertRow();
+          row.insertCell(0).textContent = record.surname || '—';
+          row.insertCell(1).textContent = record.operation || '—';
+          row.insertCell(2).textContent = record.quantity ?? '—';
+          let dateStr = record.date || (record.timestamp?.toDate().toLocaleDateString('ru-RU') || '—');
+          row.insertCell(3).textContent = dateStr;
+          const delCell = row.insertCell(4);
+          delCell.className = 'text-center';
+          const delBtn = document.createElement('button');
+          delBtn.textContent = '🗑 Удалить';
+          delBtn.className = 'delete-btn text-xs px-3 py-1 rounded-full transition';
+          delBtn.onclick = async () => { if(confirm(`Удалить запись "${record.surname}"?`)) { await deleteDoc(doc(db, "k260_rings", record.id)); renderTable(); } };
+          delCell.appendChild(delBtn);
+        });
+      } catch(e) { console.error(e); tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-red-500">Ошибка загрузки</td></tr>'; }
+    }
+
+    // Добавление записи
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const surname = surnameInput.value.trim();
+      const operation = operationSelect.value;
+      const quantity = quantityInput.value.trim();
+      if (!surname) { alert("Заполните фамилию"); return; }
+      if (!operation) { alert("Выберите операцию"); return; }
+      if (!quantity || parseInt(quantity) <= 0) { alert("Введите корректное количество"); return; }
+      const now = new Date();
+      const newRecord = {
+        surname, operation, quantity: parseInt(quantity),
+        timestamp: now, date: now.toISOString().slice(0,10), createdAt: now.toISOString()
+      };
+      try {
+        await addDoc(recordsCollection, newRecord);
+        alert("✅ Данные добавлены");
+        surnameInput.value = ''; operationSelect.value = ''; quantityInput.value = '';
+        renderTable();
+      } catch(err) { alert("Ошибка добавления: " + err.message); }
+    });
+    refreshBtn.addEventListener('click', renderTable);
+
+    // Отрисовка графика
+    function drawBarChart(labels, dataValues) {
+      const canvas = chartCanvas, ctx = chartCtx;
+      const width = canvas.clientWidth, height = 300;
+      canvas.width = width; canvas.height = height;
+      if (!labels.length) {
+        ctx.clearRect(0,0,width,height);
+        ctx.fillStyle = "#9ca3af"; ctx.font = "14px 'Inter'";
+        ctx.fillText("Нет данных за период", width/2-80, height/2);
+        return;
+      }
+      const margin = { top:20, right:20, bottom:50, left:50 };
+      const chartWidth = width - margin.left - margin.right;
+      const chartHeight = height - margin.top - margin.bottom;
+      const maxVal = Math.max(...dataValues, 1);
+      ctx.clearRect(0,0,width,height);
+      ctx.save(); ctx.translate(margin.left, margin.top);
+      ctx.beginPath(); ctx.strokeStyle = "#cbd5e1"; ctx.moveTo(0,0); ctx.lineTo(0,chartHeight); ctx.lineTo(chartWidth,chartHeight); ctx.stroke();
+      ctx.fillStyle = "#4a2a0e"; ctx.font = "12px 'Inter'";
+      for (let i=0;i<=4;i++) { let y = chartHeight - (i/4)*chartHeight; ctx.fillText(Math.round((i/4)*maxVal).toString(), -30, y+3); ctx.beginPath(); ctx.strokeStyle="#e2e8f0"; ctx.moveTo(0,y); ctx.lineTo(chartWidth,y); ctx.stroke(); }
+      const barWidth = chartWidth / labels.length * 0.7;
+      const xStep = chartWidth / labels.length;
+      for (let i=0;i<labels.length;i++) {
+        const barHeight = (dataValues[i]/maxVal)*chartHeight;
+        const x = i*xStep + (xStep-barWidth)/2;
+        ctx.fillStyle = "#c47e3a"; ctx.fillRect(x, chartHeight-barHeight, barWidth, barHeight);
+        ctx.fillStyle = "#4a2a0e"; ctx.save(); ctx.translate(x+barWidth/2, chartHeight+5); ctx.rotate(-0.3); ctx.fillText(labels[i],0,0); ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Формирование отчёта (фильтрация на клиенте, без составного индекса)
+    async function generateReport() {
+      const operation = reportOperation.value;
+      const startDate = startDateInput.value;
+      const endDate = endDateInput.value;
+      if (!operation) { alert("Выберите операцию"); return; }
+      if (!startDate || !endDate) { alert("Укажите обе даты"); return; }
+      if (startDate > endDate) { alert("Дата 'от' не может быть позже 'до'"); return; }
+      reportSummary.innerHTML = "⏳ Загрузка данных...";
+      try {
+        // Запрашиваем только записи за диапазон дат (один фильтр, индекс не нужен)
+        const q = query(recordsCollection, where("date", ">=", startDate), where("date", "<=", endDate));
+        const snapshot = await getDocs(q);
+        let records = snapshot.docs.map(doc => doc.data());
+        // Фильтруем по операции на клиенте
+        records = records.filter(r => r.operation === operation);
+        if (records.length === 0) {
+          reportSummary.innerHTML = `📭 За период с ${startDate} по ${endDate} по операции «${operation}» нет записей.`;
+          drawBarChart([], []);
+          return;
+        }
+        const groups = new Map();
+        let total = 0;
+        records.forEach(rec => { let d = rec.date; let qty = rec.quantity || 0; total += qty; groups.set(d, (groups.get(d)||0) + qty); });
+        const sortedDates = Array.from(groups.keys()).sort();
+        const quantities = sortedDates.map(d => groups.get(d));
+        reportSummary.innerHTML = `📊 За период с ${startDate} по ${endDate} по операции «${operation}» прошло <strong>${total}</strong> колец К260.`;
+        drawBarChart(sortedDates, quantities);
+      } catch(err) {
+        console.error(err);
+        reportSummary.innerHTML = "❌ Ошибка при загрузке данных. Проверьте подключение к Firebase.";
+        alert("Ошибка: " + err.message);
+      }
+    }
+    generateBtn.addEventListener('click', generateReport);
+    renderTable();
+  </script>
+</body>
+</html>
